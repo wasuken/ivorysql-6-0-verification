@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP on
 \set VERBOSITY verbose
+CREATE EXTENSION IF NOT EXISTS dblink;
 SELECT extname, extversion FROM pg_extension WHERE extname = 'dblink';
 CREATE SCHEMA ivorysql_check_failure03;
 CREATE TABLE ivorysql_check_failure03.marker (id integer);

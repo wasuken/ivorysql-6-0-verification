@@ -1,0 +1,134 @@
+\set ON_ERROR_STOP on
+\set VERBOSITY verbose
+CREATE EXTENSION IF NOT EXISTS dblink;
+CREATE EXTENSION
+SELECT extname, extversion FROM pg_extension WHERE extname = 'dblink';
+ extname | extversion 
+---------+------------
+ dblink  | 1.2
+(1 row)
+
+CREATE SCHEMA ivorysql_check_failure03;
+CREATE SCHEMA
+CREATE TABLE ivorysql_check_failure03.marker (id integer);
+CREATE TABLE
+\echo === Anonymous control without PRAGMA or COMMIT ===
+=== Anonymous control without PRAGMA or COMMIT ===
+DECLARE
+    n integer;
+BEGIN
+    NULL;
+END;
+/
+DO
+\echo === Minimal anonymous with PRAGMA only ===
+=== Minimal anonymous with PRAGMA only ===
+\set ON_ERROR_STOP off
+DECLARE
+    PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+    NULL;
+END;
+/
+psql:<stdin>:23: ERROR:  XX000: cache lookup failed for function 0
+CONTEXT:  PL/iSQL function inline_code_block during function entry
+LOCATION:  plisql_exec_autonomous_function, pl_autonomous.c:475
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=XX000
+\echo === Named procedure per IvorySQL documentation, without explicit COMMIT ===
+=== Named procedure per IvorySQL documentation, without explicit COMMIT ===
+\set ON_ERROR_STOP on
+CREATE PROCEDURE ivorysql_check_failure03.insert_autonomous() AS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+    INSERT INTO ivorysql_check_failure03.marker VALUES (2);
+END;
+/
+CREATE PROCEDURE
+BEGIN;
+BEGIN
+INSERT INTO ivorysql_check_failure03.marker VALUES (1);
+INSERT 0 1
+\set ON_ERROR_STOP off
+CALL ivorysql_check_failure03.insert_autonomous();
+CALL
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=false sqlstate=00000
+\set ON_ERROR_STOP on
+ROLLBACK;
+ROLLBACK
+SELECT id FROM ivorysql_check_failure03.marker ORDER BY id;
+ id 
+----
+  2
+(1 row)
+
+TRUNCATE ivorysql_check_failure03.marker;
+TRUNCATE TABLE
+\echo === Named procedure with explicit COMMIT ===
+=== Named procedure with explicit COMMIT ===
+CREATE PROCEDURE ivorysql_check_failure03.insert_and_commit() AS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+    INSERT INTO ivorysql_check_failure03.marker VALUES (2);
+    COMMIT;
+END;
+/
+CREATE PROCEDURE
+BEGIN;
+BEGIN
+INSERT INTO ivorysql_check_failure03.marker VALUES (1);
+INSERT 0 1
+\set ON_ERROR_STOP off
+CALL ivorysql_check_failure03.insert_and_commit();
+psql:<stdin>:55: ERROR:  2D000: invalid transaction termination
+CONTEXT:  PL/iSQL function ivorysql_check_failure03.insert_and_commit() line 4 at COMMIT
+while executing command on unnamed dblink connection
+PL/iSQL function ivorysql_check_failure03.insert_and_commit() during function entry
+LOCATION:  dblink_res_error, dblink.c:2998
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=2D000
+\set ON_ERROR_STOP on
+ROLLBACK;
+ROLLBACK
+SELECT id FROM ivorysql_check_failure03.marker ORDER BY id;
+ id 
+----
+(0 rows)
+
+\echo === Original SQL shape in independent session fixture ===
+=== Original SQL shape in independent session fixture ===
+BEGIN;
+BEGIN
+INSERT INTO ivorysql_check_failure03.marker VALUES (1);
+INSERT 0 1
+\set ON_ERROR_STOP off
+DECLARE
+    PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+    INSERT INTO ivorysql_check_failure03.marker VALUES (2);
+    COMMIT;
+END;
+/
+psql:<stdin>:71: ERROR:  XX000: cache lookup failed for function 0
+CONTEXT:  PL/iSQL function inline_code_block during function entry
+LOCATION:  plisql_exec_autonomous_function, pl_autonomous.c:475
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=XX000
+\set ON_ERROR_STOP on
+ROLLBACK;
+ROLLBACK
+SELECT id FROM ivorysql_check_failure03.marker ORDER BY id;
+ id 
+----
+(0 rows)
+
+DROP PROCEDURE ivorysql_check_failure03.insert_and_commit();
+DROP PROCEDURE
+DROP PROCEDURE ivorysql_check_failure03.insert_autonomous();
+DROP PROCEDURE
+DROP TABLE ivorysql_check_failure03.marker;
+DROP TABLE
+DROP SCHEMA ivorysql_check_failure03;
+DROP SCHEMA
+exit=0

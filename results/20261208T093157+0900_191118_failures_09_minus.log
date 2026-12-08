@@ -1,0 +1,79 @@
+\set ON_ERROR_STOP on
+\set VERBOSITY verbose
+CREATE TEMP TABLE failure09_left (v integer, label varchar2(5));
+CREATE TABLE
+CREATE TEMP TABLE failure09_right (v integer, label varchar2(5));
+CREATE TABLE
+INSERT INTO failure09_left VALUES (1, 'a'), (1, 'a'), (2, 'b'), (3, 'c');
+INSERT 0 4
+INSERT INTO failure09_right VALUES (2, 'b'), (4, 'd');
+INSERT 0 2
+\set ON_ERROR_STOP off
+\echo === Minimal DUAL ===
+=== Minimal DUAL ===
+SELECT 1 FROM DUAL MINUS SELECT 1 FROM DUAL;
+psql:<stdin>:10: ERROR:  42601: syntax error at or near "SELECT"
+LINE 1: SELECT 1 FROM DUAL MINUS SELECT 1 FROM DUAL;
+                                 ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === Table baseline with ORDER BY ===
+=== Table baseline with ORDER BY ===
+SELECT v FROM failure09_left MINUS SELECT v FROM failure09_right ORDER BY v;
+psql:<stdin>:14: ERROR:  42601: syntax error at or near "SELECT"
+LINE 1: SELECT v FROM failure09_left MINUS SELECT v FROM failure09_r...
+                                           ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === Remove ORDER BY ===
+=== Remove ORDER BY ===
+SELECT v FROM failure09_left MINUS SELECT v FROM failure09_right;
+psql:<stdin>:18: ERROR:  42601: syntax error at or near "SELECT"
+LINE 1: SELECT v FROM failure09_left MINUS SELECT v FROM failure09_r...
+                                           ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === Add operand parentheses; retain ORDER BY ===
+=== Add operand parentheses; retain ORDER BY ===
+(SELECT v FROM failure09_left) MINUS (SELECT v FROM failure09_right) ORDER BY v;
+psql:<stdin>:22: ERROR:  42601: syntax error at or near "MINUS"
+LINE 1: (SELECT v FROM failure09_left) MINUS (SELECT v FROM failure0...
+                                       ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === Use VARCHAR2 column; retain ORDER BY ===
+=== Use VARCHAR2 column; retain ORDER BY ===
+SELECT label FROM failure09_left MINUS SELECT label FROM failure09_right ORDER BY label;
+psql:<stdin>:26: ERROR:  42601: syntax error at or near "SELECT"
+LINE 1: SELECT label FROM failure09_left MINUS SELECT label FROM fai...
+                                               ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\set ON_ERROR_STOP on
+\echo === EXCEPT controls for DUAL and actual tables ===
+=== EXCEPT controls for DUAL and actual tables ===
+SELECT 1 FROM DUAL EXCEPT SELECT 1 FROM DUAL;
+ ?column? 
+----------
+(0 rows)
+
+SELECT v FROM failure09_left EXCEPT SELECT v FROM failure09_right ORDER BY v;
+ v 
+---
+ 1
+ 3
+(2 rows)
+
+SELECT label FROM failure09_left EXCEPT SELECT label FROM failure09_right ORDER BY label;
+ label 
+-------
+ a
+ c
+(2 rows)
+
+exit=0

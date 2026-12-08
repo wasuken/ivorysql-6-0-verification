@@ -1,0 +1,11 @@
+compose_project=ivorysql-failures-20261208093157-191118
+ Network ivorysql-failures-20261208093157-191118_default Creating 
+ Network ivorysql-failures-20261208093157-191118_default Created 
+ Container ivorysql-failures-20261208093157-191118-ivorysql-1 Creating 
+ Container ivorysql-failures-20261208093157-191118-ivorysql-1 Created 
+ Container ivorysql-failures-20261208093157-191118-ivorysql-1 Starting 
+ Container ivorysql-failures-20261208093157-191118-ivorysql-1 Started 
+image_digest=ivorysql/ivorysql@sha256:eede7ca660491c109155b964b92bfb92b2a2ddeac06c3e0e57e6546c1b855bcb
+port=1521
+compatible_mode=oracle
+PostgreSQL 19.0 (IvorySQL 6.0) on x86_64-pc-linux-gnu, compiled by gcc (GCC) 8.5.0 20210514 (Red Hat 8.5.0-31), 64-bit|ivorysql|public

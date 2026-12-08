@@ -1,0 +1,52 @@
+\set ON_ERROR_STOP on
+\set VERBOSITY verbose
+CREATE SCHEMA ivorysql_check_failure11;
+CREATE SCHEMA
+CREATE PROCEDURE ivorysql_check_failure11.raise_unqualified() AS
+    user_error EXCEPTION;
+    PRAGMA EXCEPTION_INIT(user_error, -20001);
+BEGIN
+    RAISE_APPLICATION_ERROR(-20001, 'x');
+END;
+/
+CREATE PROCEDURE
+CREATE PROCEDURE ivorysql_check_failure11.raise_qualified() AS
+    user_error EXCEPTION;
+    PRAGMA EXCEPTION_INIT(user_error, -20001);
+BEGIN
+    DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x');
+END;
+/
+CREATE PROCEDURE
+\set ON_ERROR_STOP off
+\echo === Oracle-documented stored-subprogram context, unqualified ===
+=== Oracle-documented stored-subprogram context, unqualified ===
+CALL ivorysql_check_failure11.raise_unqualified();
+psql:<stdin>:23: ERROR:  42883: procedure raise_application_error(pg_catalog.int4, unknown) does not exist
+LINE 1: CALL RAISE_APPLICATION_ERROR(-20001, 'x')
+             ^
+DETAIL:  There is no procedure of that name.
+QUERY:  CALL RAISE_APPLICATION_ERROR(-20001, 'x')
+CONTEXT:  PL/iSQL function ivorysql_check_failure11.raise_unqualified() line 4 at CALL
+LOCATION:  ParseFuncOrColumn, parse_func.c:1093
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42883
+\echo === Oracle-documented stored-subprogram context, DBMS_STANDARD-qualified ===
+=== Oracle-documented stored-subprogram context, DBMS_STANDARD-qualified ===
+CALL ivorysql_check_failure11.raise_qualified();
+psql:<stdin>:27: ERROR:  3F000: schema "dbms_standard" does not exist
+LINE 1: CALL DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x')
+             ^
+QUERY:  CALL DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x')
+CONTEXT:  PL/iSQL function ivorysql_check_failure11.raise_qualified() line 4 at CALL
+LOCATION:  get_namespace_oid, namespace.c:3858
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=3F000
+\set ON_ERROR_STOP on
+DROP PROCEDURE ivorysql_check_failure11.raise_qualified();
+DROP PROCEDURE
+DROP PROCEDURE ivorysql_check_failure11.raise_unqualified();
+DROP PROCEDURE
+DROP SCHEMA ivorysql_check_failure11;
+DROP SCHEMA
+exit=0

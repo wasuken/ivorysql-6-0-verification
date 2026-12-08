@@ -8,7 +8,7 @@
 - 全体ステータス：完了
 - 現在のフェーズ：4
 - Oracle互換モードのポート：1521（コンテナ内のTCP）
-- 最終更新：2026-12-08T08:27:18+09:00
+- 最終更新：2026-12-08T09:31:57+09:00
 
 ## フェーズ進捗
 
@@ -115,8 +115,9 @@
 
 ## 失敗4件の掘り下げ
 
-- 2026年12月8日完了。既存コンテナの IvorySQL 6.0（PostgreSQL 19.0）に TCP 1521 で接続し、Oracleモード、DB `ivorysql`、スキーマ `public` を確認した。成果物に最小再現SQL、公式資料の引用、前回サマリの修正文案を収録した。[環境確認ログ](results/20261208T090115+0900_failures_environment.log)、[FAILURES.md](FAILURES.md)
-- #03 自律トランザクション — B（実装バグ）。最小匿名ブロックが `XX000`。名前付き手続きは内部 `COMMIT` なしで自律側の行が残り、内部 `COMMIT` 付きでは公式記載どおり `2D000`。[実測ログ](results/20261208T090115+0900_failures_03_autonomous.log)
-- #04 CONNECT BY — A（未対応）。6.0の公開文法に階層問い合わせ句がなく、両句順、`PRIOR` の位置違い、`LEVEL` なしでも `42601`。対照の再帰CTEは深さ1・2・3。[実測ログ](results/20261208T090115+0900_failures_04_connect_by.log)
-- #09 MINUS — A（未対応）。6.0の公開文法に集合演算子 `MINUS` がなく、DUAL・実表の全変種で `42601`。`EXCEPT` は成功。[実測ログ](results/20261208T090115+0900_failures_09_minus.log)
-- #11 raise_application_error — A（未対応）。Oracleの仕様に沿った名前付き手続きでも `42883`、修飾形は `3F000`。カタログに `DBMS_STANDARD` の仕様・本体が存在しない。[名前付き手続き](results/20261208T090115+0900_failures_11_stored_procedure.log)、[パッケージ一覧](results/20261208T090115+0900_failures_11_packages.log)
+- 2026年12月8日、新しい Compose プロジェクトで `./run_failures.sh` を実行し、終了コード0を確認した。IvorySQL 6.0（PostgreSQL 19.0）の TCP 1521 に接続し、Oracleモード、DB `ivorysql`、スキーマ `public` を確認した。 [環境確認ログ](results/20261208T093157+0900_191118_failures_environment.log)、[FAILURES.md](FAILURES.md)
+- 再現に使用した `ivorysql/ivorysql:6.0-ubi8` のイメージ digest は `sha256:eede7ca660491c109155b964b92bfb92b2a2ddeac06c3e0e57e6546c1b855bcb`。
+- #03 自律トランザクション — 不一致(B、COMMIT制約あり)。匿名ブロックの自律実行は `XX000`。名前付き手続きでも内部 `COMMIT` は `2D000`。内部 `COMMIT` なしでは自律側の1行が残るが、Oracleの挙動とは異なる。 [実測ログ](results/20261208T093157+0900_191118_failures_03_autonomous.log)
+- #04 CONNECT BY — A（未対応）。6.0の公開文法に階層問い合わせ句がなく、両句順、`PRIOR` の位置違い、`LEVEL` なしでも `42601`。対照の再帰CTEは深さ1・2・3。[実測ログ](results/20261208T093157+0900_191118_failures_04_connect_by.log)
+- #09 MINUS — A（未対応）。6.0の公開文法に集合演算子 `MINUS` がなく、DUAL・実表の全変種で `42601`。`EXCEPT` は成功。[実測ログ](results/20261208T093157+0900_191118_failures_09_minus.log)
+- #11 raise_application_error — A（未対応）。Oracleの仕様に沿った名前付き手続きでも `42883`、修飾形は `3F000`。カタログに `DBMS_STANDARD` の仕様・本体が存在しない。[名前付き手続き](results/20261208T093157+0900_191118_failures_11_stored_procedure.log)、[パッケージ一覧](results/20261208T093157+0900_191118_failures_11_packages.log)
