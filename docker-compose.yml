@@ -1,0 +1,15 @@
+name: ivorysql-check
+services:
+  ivorysql:
+    image: ivorysql/ivorysql:6.0-ubi8
+    environment:
+      IVORYSQL_USER: ivorysql
+      IVORYSQL_DB: ivorysql
+      IVORYSQL_PASSWORD: ivorysql_check_dummy
+      POSTGRES_INITDB_ARGS: "-m oracle"
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: postgres_check_dummy

@@ -1,0 +1,58 @@
+\timing on
+Timing is on.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT d.dept_id, d.name, SUM(s.amount), AVG(s.amount), COUNT(*)
+FROM ivorysql_check_perf.employees e, ivorysql_check_perf.salaries s,
+     ivorysql_check_perf.departments d
+WHERE s.emp_id = e.emp_id AND e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.name
+ORDER BY d.dept_id;
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=80885.42..80917.28 rows=100 width=89) (actual time=947.494..977.535 rows=100.00 loops=1)
+   Group Key: d.dept_id
+   Buffers: shared hit=1145 read=25334, temp read=16191 written=16268
+   ->  Gather Merge  (cost=80885.42..80913.38 rows=240 width=89) (actual time=947.476..977.289 rows=300.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1145 read=25334, temp read=16191 written=16268
+         ->  Sort  (cost=79885.40..79885.65 rows=100 width=89) (actual time=942.088..942.602 rows=100.00 loops=3)
+               Sort Key: d.dept_id
+               Sort Method: quicksort  Memory: 42kB
+               Buffers: shared hit=1145 read=25334, temp read=16191 written=16268
+               Worker 0:  Sort Method: quicksort  Memory: 42kB
+               Worker 1:  Sort Method: quicksort  Memory: 42kB
+               ->  Partial HashAggregate  (cost=79880.83..79882.08 rows=100 width=89) (actual time=941.954..942.525 rows=100.00 loops=3)
+                     Group Key: d.dept_id
+                     Batches: 1  Memory Usage: 96kB
+                     Buffers: shared hit=1131 read=25334, temp read=16191 written=16268
+                     Worker 0:  Batches: 1  Memory Usage: 96kB
+                     Worker 1:  Batches: 1  Memory Usage: 96kB
+                     ->  Hash Join  (cost=18359.25..70505.83 rows=1250000 width=25) (actual time=338.898..731.944 rows=1000000.00 loops=3)
+                           Hash Cond: (e.dept_id = d.dept_id)
+                           Buffers: shared hit=1131 read=25334, temp read=16191 written=16268
+                           ->  Parallel Hash Join  (cost=18356.00..67082.27 rows=1250000 width=12) (actual time=338.819..599.856 rows=1000000.00 loops=3)
+                                 Hash Cond: (s.emp_id = e.emp_id)
+                                 Buffers: shared hit=1128 read=25334, temp read=16191 written=16268
+                                 ->  Parallel Seq Scan on salaries s  (cost=0.00..31609.00 rows=1250000 width=12) (actual time=0.081..78.035 rows=1000000.00 loops=3)
+                                       Buffers: shared hit=564 read=18545
+                                 ->  Parallel Hash  (cost=11519.67..11519.67 rows=416667 width=8) (actual time=92.536..92.537 rows=333333.33 loops=3)
+                                       Buckets: 262144  Batches: 8  Memory Usage: 6976kB
+                                       Buffers: shared hit=564 read=6789, temp written=3040
+                                       ->  Parallel Seq Scan on employees e  (cost=0.00..11519.67 rows=416667 width=8) (actual time=0.112..33.977 rows=333333.33 loops=3)
+                                             Buffers: shared hit=564 read=6789
+                           ->  Hash  (cost=2.00..2.00 rows=100 width=17) (actual time=0.061..0.061 rows=100.00 loops=3)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                 Buffers: shared hit=3
+                                 ->  Seq Scan on departments d  (cost=0.00..2.00 rows=100 width=17) (actual time=0.025..0.032 rows=100.00 loops=3)
+                                       Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=222
+ Planning Time: 1.349 ms
+ Execution Time: 977.789 ms
+(41 rows)
+
+Time: 981.817 ms
+\timing off
+Timing is off.
+exit=0

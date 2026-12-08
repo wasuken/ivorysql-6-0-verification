@@ -1,0 +1,83 @@
+\set ON_ERROR_STOP on
+\set VERBOSITY verbose
+CREATE TEMP TABLE failure04_tree (id integer, parent_id integer);
+CREATE TABLE
+INSERT INTO failure04_tree VALUES (1, NULL), (2, 1), (3, 2);
+INSERT 0 3
+\set ON_ERROR_STOP off
+\echo === CONNECT BY first ===
+=== CONNECT BY first ===
+SELECT id, LEVEL FROM failure04_tree
+CONNECT BY PRIOR id = parent_id START WITH parent_id IS NULL;
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === START WITH first ===
+=== START WITH first ===
+SELECT id, LEVEL FROM failure04_tree
+START WITH parent_id IS NULL CONNECT BY PRIOR id = parent_id;
+psql:/tmp/ivorysql-check-failure-triage/04_connect_by.sql:9: ERROR:  42601: syntax error at or near "BY"
+LINE 2: CONNECT BY PRIOR id = parent_id START WITH parent_id IS NULL...
+                ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === PRIOR on parent_id, as requested: traverses in the reverse direction ===
+=== PRIOR on parent_id, as requested: traverses in the reverse direction ===
+SELECT id, LEVEL FROM failure04_tree
+CONNECT BY id = PRIOR parent_id START WITH parent_id IS NULL;
+psql:/tmp/ivorysql-check-failure-triage/04_connect_by.sql:14: ERROR:  42601: syntax error at or near "WITH"
+LINE 2: START WITH parent_id IS NULL CONNECT BY PRIOR id = parent_id...
+              ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === Right-hand PRIOR with equivalent downward predicate ===
+=== Right-hand PRIOR with equivalent downward predicate ===
+SELECT id, LEVEL FROM failure04_tree
+CONNECT BY parent_id = PRIOR id START WITH parent_id IS NULL;
+psql:/tmp/ivorysql-check-failure-triage/04_connect_by.sql:19: ERROR:  42601: syntax error at or near "BY"
+LINE 2: CONNECT BY id = PRIOR parent_id START WITH parent_id IS NULL...
+                ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+psql:/tmp/ivorysql-check-failure-triage/04_connect_by.sql:24: ERROR:  42601: syntax error at or near "BY"
+LINE 2: CONNECT BY parent_id = PRIOR id START WITH parent_id IS NULL...
+                ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === START WITH first, without LEVEL ===
+=== START WITH first, without LEVEL ===
+SELECT id FROM failure04_tree
+START WITH parent_id IS NULL CONNECT BY PRIOR id = parent_id;
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\echo === CONNECT BY only ===
+=== CONNECT BY only ===
+SELECT id FROM failure04_tree CONNECT BY PRIOR id = parent_id;
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42601
+\set ON_ERROR_STOP on
+\echo === Recursive CTE control ===
+=== Recursive CTE control ===
+WITH RECURSIVE traversal(id, depth) AS (
+    SELECT id, 1 FROM failure04_tree WHERE parent_id IS NULL
+    UNION ALL
+    SELECT child.id, ancestor.depth + 1
+    FROM failure04_tree child JOIN traversal ancestor ON child.parent_id = ancestor.id
+)
+SELECT id, depth FROM traversal ORDER BY depth;
+psql:/tmp/ivorysql-check-failure-triage/04_connect_by.sql:29: ERROR:  42601: syntax error at or near "WITH"
+LINE 2: START WITH parent_id IS NULL CONNECT BY PRIOR id = parent_id...
+              ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+psql:/tmp/ivorysql-check-failure-triage/04_connect_by.sql:33: ERROR:  42601: syntax error at or near "BY"
+LINE 1: SELECT id FROM failure04_tree CONNECT BY PRIOR id = parent_i...
+                                              ^
+LOCATION:  ora_scanner_yyerror, ora_scan.l:1434
+ id | depth 
+----+-------
+  1 |     1
+  2 |     2
+  3 |     3
+(3 rows)
+psql exit=0

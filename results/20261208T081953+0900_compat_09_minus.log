@@ -1,0 +1,13 @@
+CREATE TEMP TABLE compat_left_set (val integer);
+CREATE TABLE
+CREATE TEMP TABLE compat_right_set (val integer);
+CREATE TABLE
+INSERT INTO compat_left_set VALUES (1), (1), (2), (3);
+INSERT 0 4
+INSERT INTO compat_right_set VALUES (2), (4);
+INSERT 0 2
+SELECT val FROM compat_left_set MINUS SELECT val FROM compat_right_set ORDER BY val;
+psql:/tmp/ivorysql-check-compat/09_minus.sql:5: ERROR:  syntax error at or near "SELECT"
+LINE 1: SELECT val FROM compat_left_set MINUS SELECT val FROM compat...
+                                              ^
+psql exit=3

@@ -1,0 +1,106 @@
+\set ON_ERROR_STOP on
+\set VERBOSITY verbose
+\echo === Procedure catalog ===
+=== Procedure catalog ===
+SELECT pronamespace::regnamespace AS schema, proname
+FROM pg_proc
+WHERE proname ILIKE '%raise_application%';
+ schema | proname 
+--------+---------
+(0 rows)
+
+\echo === Search path and relevant schemas ===
+=== Search path and relevant schemas ===
+SHOW search_path;
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+SELECT current_schemas(true);
+     current_schemas     
+-------------------------
+ {sys,pg_catalog,public}
+(1 row)
+
+SELECT nspname FROM pg_namespace
+WHERE lower(nspname) IN ('sys', 'dbms_standard', 'dbms_output', 'dbms_lock', 'dbms_scheduler')
+ORDER BY nspname;
+ nspname 
+---------
+ sys
+(1 row)
+
+SELECT e.extname, n.nspname, e.extversion
+FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace
+WHERE e.extname = 'ivorysql_ora';
+   extname    | nspname | extversion 
+--------------+---------+------------
+ ivorysql_ora | sys     | 1.1
+(1 row)
+
+\set ON_ERROR_STOP off
+\echo === Minimal unqualified call ===
+=== Minimal unqualified call ===
+BEGIN
+    RAISE_APPLICATION_ERROR(-20001, 'x');
+END;
+/
+psql:/tmp/ivorysql-check-failure-triage/11_raise_application_error.sql:23: ERROR:  42883: procedure raise_application_error(pg_catalog.int4, unknown) does not exist
+LINE 1: CALL RAISE_APPLICATION_ERROR(-20001, 'x')
+             ^
+DETAIL:  There is no procedure of that name.
+QUERY:  CALL RAISE_APPLICATION_ERROR(-20001, 'x')
+CONTEXT:  PL/iSQL function inline_code_block line 2 at CALL
+LOCATION:  ParseFuncOrColumn, parse_func.c:1093
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=42883
+\echo === DBMS_STANDARD-qualified call ===
+=== DBMS_STANDARD-qualified call ===
+BEGIN
+    DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x');
+END;
+/
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=3F000
+\echo === Fully qualified SYS.DBMS_STANDARD ===
+=== Fully qualified SYS.DBMS_STANDARD ===
+BEGIN
+    SYS.DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x');
+END;
+/
+psql:/tmp/ivorysql-check-failure-triage/11_raise_application_error.sql:30: ERROR:  3F000: schema "dbms_standard" does not exist
+LINE 1: CALL DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x')
+             ^
+QUERY:  CALL DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x')
+CONTEXT:  PL/iSQL function inline_code_block line 2 at CALL
+LOCATION:  get_namespace_oid, namespace.c:3858
+psql:/tmp/ivorysql-check-failure-triage/11_raise_application_error.sql:37: ERROR:  0A000: cross-database references are not implemented: sys.dbms_standard.raise_application_error
+LINE 1: CALL SYS.DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x')
+             ^
+QUERY:  CALL SYS.DBMS_STANDARD.RAISE_APPLICATION_ERROR(-20001, 'x')
+CONTEXT:  PL/iSQL function inline_code_block line 2 at CALL
+LOCATION:  DeconstructQualifiedName, namespace.c:3644
+\echo error=:ERROR sqlstate=:SQLSTATE
+error=true sqlstate=0A000
+\set ON_ERROR_STOP on
+\echo === Named user-defined exception and handler, without application error ===
+=== Named user-defined exception and handler, without application error ===
+DECLARE
+    user_error EXCEPTION;
+BEGIN
+    RAISE user_error;
+EXCEPTION
+    WHEN user_error THEN
+        DBMS_OUTPUT.PUT_LINE('caught user_error');
+END;
+/
+DO
+\echo === DBMS_OUTPUT control ===
+=== DBMS_OUTPUT control ===
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('hello');
+END;
+/
+DO
+psql exit=0

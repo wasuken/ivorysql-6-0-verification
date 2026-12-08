@@ -1,0 +1,12 @@
+SELECT version(), current_database(), current_schema(), inet_server_port()
+                                                        version                                                         | current_database | current_schema | inet_server_port 
+------------------------------------------------------------------------------------------------------------------------+------------------+----------------+------------------
+ PostgreSQL 19.0 (IvorySQL 6.0) on x86_64-pc-linux-gnu, compiled by gcc (GCC) 8.5.0 20210514 (Red Hat 8.5.0-31), 64-bit | ivorysql         | public         |             1521
+(1 row)
+
+SHOW ivorysql.compatible_mode
+ ivorysql.compatible_mode 
+--------------------------
+ oracle
+(1 row)
+psql exit=0

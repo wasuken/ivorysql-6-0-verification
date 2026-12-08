@@ -1,0 +1,13 @@
+Docker Compose version 5.8.1
+default
+Client:
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4-X:nodwarf5
+ Git commit:        c48360f51c
+ Built:             Wed Nov 25 15:08:58 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+
+docker version exit status: 1

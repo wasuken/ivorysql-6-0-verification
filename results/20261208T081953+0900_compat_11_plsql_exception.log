@@ -1,0 +1,16 @@
+DECLARE
+    user_error EXCEPTION;
+BEGIN
+    RAISE user_error;
+EXCEPTION
+    WHEN user_error THEN
+        RAISE_APPLICATION_ERROR(-20001, 'compat user error');
+END;
+/
+psql:/tmp/ivorysql-check-compat/11_plsql_exception.sql:9: ERROR:  procedure raise_application_error(pg_catalog.int4, unknown) does not exist
+LINE 1: CALL RAISE_APPLICATION_ERROR(-20001, 'compat user error')
+             ^
+DETAIL:  There is no procedure of that name.
+QUERY:  CALL RAISE_APPLICATION_ERROR(-20001, 'compat user error')
+CONTEXT:  PL/iSQL function inline_code_block line 7 at CALL
+psql exit=3

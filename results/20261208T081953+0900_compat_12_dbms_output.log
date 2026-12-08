@@ -1,0 +1,6 @@
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('hello');
+END;
+/
+DO
+psql exit=0

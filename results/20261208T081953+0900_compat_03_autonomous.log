@@ -1,0 +1,21 @@
+CREATE EXTENSION IF NOT EXISTS dblink;
+CREATE EXTENSION
+DROP TABLE IF EXISTS compat_autonomous;
+psql:/tmp/ivorysql-check-compat/03_autonomous.sql:2: NOTICE:  table "compat_autonomous" does not exist, skipping
+DROP TABLE
+CREATE TABLE compat_autonomous (id integer);
+CREATE TABLE
+BEGIN;
+BEGIN
+INSERT INTO compat_autonomous VALUES (1);
+INSERT 0 1
+DECLARE
+    PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+    INSERT INTO compat_autonomous VALUES (2);
+    COMMIT;
+END;
+/
+psql:/tmp/ivorysql-check-compat/03_autonomous.sql:12: ERROR:  cache lookup failed for function 0
+CONTEXT:  PL/iSQL function inline_code_block during function entry
+psql exit=3

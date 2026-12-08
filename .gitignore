@@ -1,0 +1,8 @@
+# Local environment and Docker diagnostics
+/.env
+/.env.*
+!/.env.example
+/dinfo
+
+# Timestamped output directories created by run_all.sh
+/results/[0-9]*_*/

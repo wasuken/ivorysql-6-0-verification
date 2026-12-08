@@ -1,0 +1,5 @@
+SELECT COUNT(*) FROM compat_autonomous
+0
+DROP TABLE compat_autonomous
+DROP TABLE
+psql exit=0

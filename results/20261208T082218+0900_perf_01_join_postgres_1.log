@@ -1,0 +1,61 @@
+\timing on
+Timing is on.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT d.dept_id, d.name, SUM(s.amount), AVG(s.amount), COUNT(*)
+FROM ivorysql_check_perf.employees AS e
+JOIN ivorysql_check_perf.salaries AS s ON s.emp_id = e.emp_id
+JOIN ivorysql_check_perf.departments AS d ON e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.name
+ORDER BY d.dept_id;
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=77467.18..77483.35 rows=100 width=89) (actual time=741.226..771.960 rows=100.00 loops=1)
+   Group Key: d.dept_id
+   Buffers: shared hit=11 read=26462, temp read=16192 written=16252
+   ->  Gather Merge  (cost=77467.18..77480.84 rows=101 width=89) (actual time=741.213..771.782 rows=300.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=11 read=26462, temp read=16192 written=16252
+         ->  Merge Join  (cost=76467.16..76469.16 rows=42 width=89) (actual time=736.892..736.935 rows=100.00 loops=3)
+               Merge Cond: (e.dept_id = d.dept_id)
+               Buffers: shared hit=11 read=26462, temp read=16192 written=16252
+               ->  Sort  (cost=76461.84..76462.09 rows=100 width=76) (actual time=736.852..736.859 rows=100.00 loops=3)
+                     Sort Key: e.dept_id
+                     Sort Method: quicksort  Memory: 41kB
+                     Buffers: shared hit=8 read=26462, temp read=16192 written=16252
+                     Worker 0:  Sort Method: quicksort  Memory: 41kB
+                     Worker 1:  Sort Method: quicksort  Memory: 41kB
+                     ->  Partial HashAggregate  (cost=76457.27..76458.52 rows=100 width=76) (actual time=736.768..736.811 rows=100.00 loops=3)
+                           Group Key: e.dept_id
+                           Batches: 1  Memory Usage: 88kB
+                           Buffers: shared read=26462, temp read=16192 written=16252
+                           Worker 0:  Batches: 1  Memory Usage: 88kB
+                           Worker 1:  Batches: 1  Memory Usage: 56kB
+                           ->  Parallel Hash Join  (cost=18356.00..67082.27 rows=1250000 width=12) (actual time=314.895..559.243 rows=1000000.00 loops=3)
+                                 Hash Cond: (s.emp_id = e.emp_id)
+                                 Buffers: shared read=26462, temp read=16192 written=16252
+                                 ->  Parallel Seq Scan on salaries s  (cost=0.00..31609.00 rows=1250000 width=12) (actual time=0.092..71.203 rows=1000000.00 loops=3)
+                                       Buffers: shared read=19109
+                                 ->  Parallel Hash  (cost=11519.67..11519.67 rows=416667 width=8) (actual time=78.307..78.307 rows=333333.33 loops=3)
+                                       Buckets: 262144  Batches: 8  Memory Usage: 7008kB
+                                       Buffers: shared read=7353, temp written=3032
+                                       ->  Parallel Seq Scan on employees e  (cost=0.00..11519.67 rows=416667 width=8) (actual time=0.144..27.724 rows=333333.33 loops=3)
+                                             Buffers: shared read=7353
+               ->  Sort  (cost=5.32..5.57 rows=100 width=17) (actual time=0.036..0.040 rows=100.00 loops=3)
+                     Sort Key: d.dept_id
+                     Sort Method: quicksort  Memory: 28kB
+                     Buffers: shared hit=3
+                     Worker 0:  Sort Method: quicksort  Memory: 28kB
+                     Worker 1:  Sort Method: quicksort  Memory: 28kB
+                     ->  Seq Scan on departments d  (cost=0.00..2.00 rows=100 width=17) (actual time=0.022..0.026 rows=100.00 loops=3)
+                           Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=170 read=49 dirtied=4
+ Planning Time: 1.730 ms
+ Execution Time: 772.153 ms
+(44 rows)
+
+Time: 786.302 ms
+\timing off
+Timing is off.
+exit=0

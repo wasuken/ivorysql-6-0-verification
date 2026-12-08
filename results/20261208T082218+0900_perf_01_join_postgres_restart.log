@@ -1,0 +1,48 @@
+ Container ivorysql-check-postgres-1 Restarting 
+ Container ivorysql-check-postgres-1 Started 
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+ERROR:  column "server_version" does not exist
+LINE 1: SELECT current_setting(server_version)
+                               ^
+exit=1

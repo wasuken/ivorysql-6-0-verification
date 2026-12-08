@@ -1,0 +1,7 @@
+CREATE TEMP TABLE compat_names (name VARCHAR2(20));
+CREATE TABLE
+INSERT INTO compat_names VALUES ('Charlie'), ('Alice'), ('Bob');
+INSERT 0 3
+SELECT LISTAGG(name, ',') WITHIN GROUP (ORDER BY name) FROM compat_names;
+Alice,Bob,Charlie
+psql exit=0

@@ -1,0 +1,9 @@
+CREATE TEMP TABLE compat_rownum (val integer);
+CREATE TABLE
+INSERT INTO compat_rownum VALUES (30), (10), (50), (20), (40);
+INSERT 0 5
+SELECT val FROM compat_rownum WHERE ROWNUM <= 3 ORDER BY val DESC;
+50
+30
+10
+psql exit=0

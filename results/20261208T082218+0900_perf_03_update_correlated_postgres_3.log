@@ -1,0 +1,36 @@
+BEGIN;
+BEGIN
+\timing on
+Timing is on.
+EXPLAIN (ANALYZE, BUFFERS)
+UPDATE ivorysql_check_perf.employees AS e
+SET avg_salary = (
+    SELECT AVG(s.amount)
+    FROM ivorysql_check_perf.salaries s
+    WHERE s.emp_id = e.emp_id
+);
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on employees e  (cost=0.00..39273348.41 rows=0 width=0) (actual time=9773.583..9773.585 rows=0.00 loops=1)
+   Buffers: shared hit=11669096 read=74528 dirtied=29784 written=33636
+   ->  Seq Scan on employees e  (cost=0.00..39273348.41 rows=3266694 width=24) (actual time=0.179..3531.434 rows=1000000.00 loops=1)
+         Buffers: shared hit=2987338 read=55792 dirtied=6099 written=15498
+         SubPlan expr_1
+           ->  Aggregate  (cost=11.99..12.00 rows=1 width=32) (actual time=0.003..0.003 rows=1.00 loops=1000000)
+                 Buffers: shared hit=2983548 read=35561 written=12427
+                 ->  Index Scan using salaries_pkey on salaries s  (cost=0.43..11.98 rows=3 width=8) (actual time=0.001..0.002 rows=3.00 loops=1000000)
+                       Index Cond: (emp_id = e.emp_id)
+                       Index Searches: 1000000
+                       Buffers: shared hit=2983548 read=35561 written=12427
+ Planning:
+   Buffers: shared hit=78 read=25
+ Planning Time: 0.640 ms
+ Execution Time: 9773.738 ms
+(15 rows)
+
+Time: 9770.206 ms (00:09.770)
+\timing off
+Timing is off.
+ROLLBACK;
+ROLLBACK
+exit=0

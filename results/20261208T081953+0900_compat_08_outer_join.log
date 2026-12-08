@@ -1,0 +1,13 @@
+CREATE TEMP TABLE compat_a (id integer);
+CREATE TABLE
+CREATE TEMP TABLE compat_b (a_id integer, val integer);
+CREATE TABLE
+INSERT INTO compat_a VALUES (1), (2);
+INSERT 0 2
+INSERT INTO compat_b VALUES (1, 10);
+INSERT 0 1
+SELECT a.id, b.val FROM compat_a a, compat_b b
+WHERE a.id = b.a_id(+) ORDER BY a.id;
+1|10
+2|[NULL]
+psql exit=0

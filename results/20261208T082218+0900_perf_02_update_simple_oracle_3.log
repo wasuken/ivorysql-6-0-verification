@@ -1,0 +1,28 @@
+BEGIN;
+BEGIN
+\timing on
+Timing is on.
+EXPLAIN (ANALYZE, BUFFERS)
+UPDATE ivorysql_check_perf.salaries
+SET amount = amount * 1.1
+WHERE MOD(emp_id, 5) <> 0;
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Update on salaries  (cost=0.00..205482.61 rows=0 width=0) (actual time=17159.914..17159.915 rows=0.00 loops=1)
+   Buffers: shared hit=20827728 read=62031 dirtied=47986 written=47214
+   ->  Seq Scan on salaries  (cost=0.00..205482.61 rows=7760781 width=24) (actual time=0.156..1140.740 rows=2400000.00 loops=1)
+         Filter: (mod(emp_id, 5) <> 0)
+         Rows Removed by Filter: 600000
+         Buffers: shared hit=24244 read=25439 dirtied=999 written=691
+ Planning:
+   Buffers: shared hit=49 read=14
+ Planning Time: 0.743 ms
+ Execution Time: 17160.068 ms
+(10 rows)
+
+Time: 17162.855 ms (00:17.163)
+\timing off
+Timing is off.
+ROLLBACK;
+ROLLBACK
+exit=0
